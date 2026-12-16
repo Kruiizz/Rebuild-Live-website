@@ -11,7 +11,7 @@ const crypto = require('crypto');
 const PORT = process.env.PORT || 3000;
 const ADMIN_KEY = process.env.ADMIN_KEY || 'rebuild-admin';
 const MAX_RESPONSES = 3000;
-const PUB = path.join(__dirname, 'public');
+const PUB = __dirname;
 
 const MOTIVATIONS = ['cash', 'discount', 'points', 'environment'];
 const YNM = ['yes', 'maybe', 'no'];
