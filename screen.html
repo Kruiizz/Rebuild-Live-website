@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REBUILD · Live Audience Impact</title>
+<style>
+  :root{--green:#00332A;--green2:#0A4337;--green3:#125446;--gold:#C4995B;--lime:#8CC63F;--mint:#02CC99;--beige:#F5F1EA;--muted:#9FB3AA}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--green);color:#fff;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
+  .stage{width:100vw;height:56.25vw;max-height:100vh;max-width:177.78vh;margin:auto;position:absolute;inset:0;padding:2.2vw 2.6vw;display:grid;grid-template-rows:auto 1fr auto;gap:1.4vw}
+  header{display:flex;align-items:center;gap:1.6vw}
+  header img{height:2.6vw}
+  header .title{font-size:1.05vw;letter-spacing:.25em;color:var(--gold);font-weight:700;text-transform:uppercase}
+  .status{margin-left:auto;font-size:.95vw;font-weight:700;letter-spacing:.12em;padding:.45vw .9vw;border-radius:99px;background:var(--green3);display:flex;align-items:center;gap:.5vw}
+  .status .dot{width:.7vw;height:.7vw;border-radius:50%;background:var(--lime);box-shadow:0 0 0 0 rgba(140,198,63,.7);animation:pulse 1.6s infinite}
+  .status.demo{background:#B8862E;color:#1c1f1e}.status.demo .dot{background:#1c1f1e;animation:none}
+  .status.off{background:#7a2c2c}.status.off .dot{background:#ffb3b3;animation:none}
+  @keyframes pulse{70%{box-shadow:0 0 0 .7vw rgba(140,198,63,0)}100%{box-shadow:0 0 0 0 rgba(140,198,63,0)}}
+  .grid{display:grid;grid-template-columns:1.55fr 1fr .62fr;gap:1.4vw;min-height:0}
+  .panel{background:var(--green2);border-radius:1vw;padding:1.4vw 1.6vw;display:flex;flex-direction:column;min-height:0}
+  .panel h2{font-size:.9vw;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:700}
+  .panel h2 small{display:block;letter-spacing:.04em;text-transform:none;color:var(--muted);font-weight:400;font-size:.85vw;margin-top:.3vw}
+  .big{display:grid;grid-template-columns:1fr 1fr;gap:1vw;margin-top:1vw}
+  .stat .n{font-size:4.6vw;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+  .stat .l{font-size:1vw;color:#d4e0d9;margin-top:.35vw}
+  .bars{margin-top:1.3vw;display:flex;flex-direction:column;gap:.7vw}
+  .bar .row{display:flex;justify-content:space-between;font-size:1.05vw;margin-bottom:.3vw}
+  .bar .track{height:1.05vw;background:#0c3a31;border-radius:99px;overflow:hidden}
+  .bar .fill{height:100%;width:0;background:var(--lime);border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+  .bar.top .fill{background:var(--gold)}
+  .gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:1vw;margin-top:auto;padding-top:1.1vw;border-top:1px solid #1d5a4c}
+  .g .n{font-size:2.5vw;font-weight:800;color:var(--lime);font-variant-numeric:tabular-nums}
+  .g .l{font-size:.92vw;color:#d4e0d9;line-height:1.3;margin-top:.2vw}
+  .sim{background:#F5F1EA;color:#1c1f1e}
+  .sim h2 small{color:#6b7069}
+  .sim .stat .l{color:#41463f}
+  .sim .stat .n{font-size:3vw;color:var(--green)}
+  .simlist{display:flex;flex-direction:column;gap:1.2vw;margin-top:1.1vw}
+  .assume{margin-top:auto;font-size:.78vw;color:#6b7069;line-height:1.45;border-top:1px solid #ddd4c4;padding-top:.8vw}
+  .join{background:#fff;color:var(--green);align-items:center;text-align:center;justify-content:center}
+  .join .qr{width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+  .join .qr svg{width:100%;height:auto}
+  .join .t{font-size:1.25vw;font-weight:800;margin-top:.6vw}
+  .join .u{font-size:.85vw;color:#555;margin-top:.3vw;word-break:break-all}
+  footer{display:flex;align-items:center;justify-content:space-between}
+  footer .msg{font-size:1.9vw;font-weight:800}
+  footer .msg span{color:var(--lime)}
+  footer .fine{font-size:.82vw;color:var(--muted);text-align:right;max-width:38vw;line-height:1.4}
+  .controls{position:fixed;right:1vw;bottom:1vw;display:flex;gap:.5vw;opacity:0;transition:opacity .3s}
+  body.show-controls .controls{opacity:1}
+  .controls button,.controls a{font:600 12px Arial;background:#fff;color:var(--green);border:0;border-radius:99px;padding:8px 13px;cursor:pointer;text-decoration:none}
+  .banner{position:fixed;top:0;left:50%;transform:translateX(-50%);background:#B8862E;color:#1c1f1e;font:800 13px Arial;letter-spacing:.12em;padding:6px 16px;border-radius:0 0 10px 10px;display:none}
+  body.demo .banner{display:block}
+</style>
+</head>
+<body>
+<div class="banner" id="banner">DEMO DATA · SIMULATED RESPONSES · NOT REAL AUDIENCE ANSWERS</div>
+<div class="stage">
+  <header>
+    <img src="logo-white.png" alt="REBUILD">
+    <div class="title">Live Audience Impact</div>
+    <div class="status" id="status"><span class="dot"></span><span id="statusText">CONNECTING</span></div>
+  </header>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>What the room says<small>Actual audience responses · anonymous</small></h2>
+      <div class="big">
+        <div class="stat"><div class="n" id="participants">0</div><div class="l">participants</div></div>
+        <div class="stat"><div class="n" id="tires">0</div><div class="l">used tires pledged (hypothetical)</div></div>
+      </div>
+      <div class="bars" id="bars"></div>
+      <div class="gauges">
+        <div class="g"><div class="n" id="wouldUse">–</div><div class="l">would use verified recycled products</div></div>
+        <div class="g"><div class="n" id="convenient">–</div><div class="l">more likely to recycle if convenient and rewarding</div></div>
+        <div class="g"><div class="n" id="importance">–</div><div class="l">importance of seeing their impact (out of 5)</div></div>
+      </div>
+    </section>
+
+    <section class="panel sim">
+      <h2>What the pledges could mean<small>Simulated from pledges · illustrative, not collected</small></h2>
+      <div class="simlist">
+        <div class="stat"><div class="n" id="waste">0</div><div class="l">kg of tires that could be diverted from disposal</div></div>
+        <div class="stat"><div class="n" id="rubber">0</div><div class="l">kg of rubber that could be recovered</div></div>
+        <div class="stat"><div class="n" id="rewards">0</div><div class="l">SAR in illustrative rewards</div></div>
+      </div>
+      <div class="assume" id="assume"></div>
+    </section>
+
+    <section class="panel join">
+      <div class="qr" id="qr"></div>
+      <div class="t">Scan to join</div>
+      <div class="u" id="joinUrl"></div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="msg">Your individual contribution. <span>Our collective impact.</span></div>
+    <div class="fine">Pledges are not actual collected tires. Simulated figures use stated assumptions and are not REBUILD results. Slido remains the backup activity.</div>
+  </footer>
+</div>
+
+<div class="controls">
+  <button id="fs">Fullscreen</button>
+  <button id="demo">Demo mode: off</button>
+  <button id="reset">Reset</button>
+  <a href="calculator" target="_blank">Calculator</a>
+</div>
+
+<script src="qrcode.js"></script>
+<script>
+(function(){
+  // Assumptions for simulated outputs (shown on screen). Adjust here if your team agrees different values.
+  var A = { tireKg: 10.2, recoverable: 0.70, rewardSAR: 10 };
+  document.getElementById('assume').textContent =
+    'Assumptions: average scrap tire ' + A.tireKg + ' kg (US EPA WARM); ' + Math.round(A.recoverable*100) +
+    '% recoverable rubber (assumption; EPA lists ~74% rubber by weight); SAR ' + A.rewardSAR + ' per tire is a hypothetical reward, not a commitment.';
+
+  var OFFLINE = !!window.REBUILD_OFFLINE;
+  var joinUrl = OFFLINE ? (window.REBUILD_JOIN_URL || 'Offline demo — no live join') : (location.origin + '/join');
+  document.getElementById('joinUrl').textContent = joinUrl.replace(/^https?:\/\//,'');
+  if (!OFFLINE || window.REBUILD_JOIN_URL) {
+    try { var q = qrcode(0, 'M'); q.addData(joinUrl); q.make(); document.getElementById('qr').innerHTML = q.createSvgTag({cellSize: 8, margin: 2, scalable: true}); } catch(e) {}
+  } else {
+    document.getElementById('qr').innerHTML = '<div style="font:700 1vw Arial;color:#00332A;padding:2vw;border:2px dashed #C4995B;border-radius:1vw">Offline backup<br>Use Slido for live answers</div>';
+  }
+
+  var LABELS = { cash:'Cash reward', discount:'Discount on new tires', points:'Loyalty points', environment:'Environmental contribution' };
+  var barsEl = document.getElementById('bars');
+  Object.keys(LABELS).forEach(function(k){
+    var d = document.createElement('div'); d.className='bar'; d.id='bar-'+k;
+    d.innerHTML = '<div class="row"><span class="lab"></span><span class="v">0</span></div><div class="track"><div class="fill"></div></div>';
+    d.querySelector('.lab').textContent = LABELS[k];
+    barsEl.appendChild(d);
+  });
+
+  var shown = {};
+  function tween(id, to, dec){
+    var el = document.getElementById(id), from = shown[id] || 0; shown[id] = to;
+    var t0 = performance.now(), dur = 900;
+    function step(t){ var p = Math.min(1,(t-t0)/dur); p = 1-Math.pow(1-p,3);
+      var v = from + (to-from)*p; el.textContent = dec ? v.toFixed(dec) : Math.round(v).toLocaleString('en-US');
+      if (p<1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  }
+  function pct(a,b){ return b ? Math.round(100*a/b) + '%' : '–'; }
+
+  function render(s){
+    tween('participants', s.participants); tween('tires', s.tiresPledged);
+    var mTot = 0, max = 0, top = null;
+    Object.keys(LABELS).forEach(function(k){ mTot += s.motivation[k]; if (s.motivation[k] > max){ max = s.motivation[k]; top = k; } });
+    Object.keys(LABELS).forEach(function(k){
+      var el = document.getElementById('bar-'+k), v = s.motivation[k];
+      el.querySelector('.v').textContent = mTot ? Math.round(100*v/mTot)+'%' : '0%';
+      el.querySelector('.fill').style.width = mTot ? (100*v/mTot)+'%' : '0';
+      el.classList.toggle('top', k === top && v > 0);
+    });
+    var wu = s.wouldUse, cv = s.convenient;
+    document.getElementById('wouldUse').textContent = pct(wu.yes, wu.yes+wu.maybe+wu.no);
+    document.getElementById('convenient').textContent = pct(cv.yes, cv.yes+cv.maybe+cv.no);
+    document.getElementById('importance').textContent = s.importanceAvg ? s.importanceAvg.toFixed(1) : '–';
+    tween('waste', s.tiresPledged * A.tireKg); tween('rubber', s.tiresPledged * A.tireKg * A.recoverable); tween('rewards', s.tiresPledged * A.rewardSAR);
+  }
+
+  var statusEl = document.getElementById('status'), statusText = document.getElementById('statusText');
+  function setStatus(kind, text){ statusEl.className = 'status ' + kind; statusText.textContent = text; }
+
+  // ---- demo mode (client-side simulation, clearly labelled)
+  var demoTimer = null, demo = null;
+  function demoStart(){
+    document.body.classList.add('demo'); setStatus('demo','DEMO DATA');
+    document.getElementById('demo').textContent = 'Demo mode: on';
+    demo = { participants:0, tiresPledged:0, motivation:{cash:0,discount:0,points:0,environment:0}, wouldUse:{yes:0,maybe:0,no:0}, convenient:{yes:0,maybe:0,no:0}, importance:[0,0,0,0,0], impSum:0 };
+    function pick(w){ var r = Math.random()*w.reduce(function(a,b){return a+b;},0), i=0; while((r-=w[i])>0) i++; return i; }
+    demoTimer = setInterval(function(){
+      if (demo.participants >= 60) return;
+      var n = 1 + Math.floor(Math.random()*3);
+      for (var i=0;i<n;i++){
+        demo.participants++; demo.tiresPledged += [0,1,2,4,8][pick([1,2,3,6,1])];
+        demo.motivation[['cash','discount','points','environment'][pick([4,3,2,2])]]++;
+        demo.wouldUse[['yes','maybe','no'][pick([6,3,1])]]++; demo.convenient[['yes','maybe','no'][pick([7,2,1])]]++;
+        var imp = 1+pick([1,1,3,5,5]); demo.importance[imp-1]++; demo.impSum += imp;
+      }
+      demo.importanceAvg = demo.impSum / demo.participants;
+      render(demo);
+    }, 1200);
+  }
+  function demoStop(){
+    clearInterval(demoTimer); demoTimer = null; document.body.classList.remove('demo');
+    document.getElementById('demo').textContent = 'Demo mode: off';
+    shown = {}; if (last) render(last); else render(empty());
+    setStatus(connected ? '' : 'off', connected ? 'LIVE' : (OFFLINE ? 'OFFLINE' : 'RECONNECTING'));
+  }
+  function empty(){ return { participants:0, tiresPledged:0, motivation:{cash:0,discount:0,points:0,environment:0}, wouldUse:{yes:0,maybe:0,no:0}, convenient:{yes:0,maybe:0,no:0}, importanceAvg:0 }; }
+
+  // ---- live connection
+  var last = null, connected = false;
+  if (!OFFLINE && window.EventSource) {
+    var es = new EventSource('api/stream');
+    es.onmessage = function(e){ last = JSON.parse(e.data); connected = true; if (!demoTimer){ setStatus('', 'LIVE'); render(last); } };
+    es.onerror = function(){ connected = false; if (!demoTimer) setStatus('off', 'RECONNECTING'); };
+  } else {
+    setStatus('off','OFFLINE'); render(empty());
+  }
+
+  document.getElementById('demo').onclick = function(){ demoTimer ? demoStop() : demoStart(); };
+  document.getElementById('fs').onclick = function(){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(function(){}); };
+  document.getElementById('reset').onclick = function(){
+    if (demoTimer) { demoStop(); demoStart(); return; }
+    if (OFFLINE) return;
+    var key = prompt('Admin key to reset all live responses:'); if (!key) return;
+    fetch('api/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:key})})
+      .then(function(r){ if(!r.ok) alert('Reset refused: wrong key.'); else shown = {}; });
+  };
+  var hideT; document.addEventListener('mousemove', function(){ document.body.classList.add('show-controls'); clearTimeout(hideT); hideT = setTimeout(function(){ document.body.classList.remove('show-controls'); }, 2500); });
+  document.addEventListener('keydown', function(e){ if (e.key==='f') document.getElementById('fs').click(); if (e.key==='d') document.getElementById('demo').click(); });
+  render(empty());
+})();
+</script>
+</body>
+</html>

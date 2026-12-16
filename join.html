@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>REBUILD · Join the live experience</title>
+<style>
+  :root{--green:#00332A;--green2:#0B4A3D;--gold:#C4995B;--lime:#8CC63F;--beige:#F5F1EA;--ink:#1C1F1E;--muted:#6B7069;--line:#E2DCD0}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:Arial,Helvetica,sans-serif;background:var(--beige);color:var(--ink);min-height:100vh}
+  header{background:var(--green);padding:18px 20px 22px;color:#fff}
+  header img{height:30px;display:block}
+  header p{margin-top:10px;font-size:15px;color:#d8e3dc;line-height:1.4}
+  main{padding:16px 16px 40px;max-width:560px;margin:0 auto}
+  .note{font-size:12.5px;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;line-height:1.45}
+  .q{background:#fff;border-radius:14px;padding:16px;margin-top:14px;border:1px solid var(--line)}
+  .q h2{font-size:16px;line-height:1.35;color:var(--green)}
+  .q .num{display:inline-block;color:var(--gold);font-weight:700;margin-right:6px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:11px 16px;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;min-width:52px;text-align:center}
+  .chip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+  .scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+  .scale .chip{padding:12px 0;min-width:0}
+  .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+  button.submit{width:100%;margin-top:18px;background:var(--lime);color:var(--green);border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:800;cursor:pointer}
+  button.submit:disabled{opacity:.45}
+  .done{display:none;text-align:center;background:var(--green);color:#fff;border-radius:16px;padding:26px 18px;margin-top:16px}
+  .done h3{font-size:22px} .done p{margin-top:8px;color:#d8e3dc;line-height:1.45}
+  .done button{margin-top:14px;background:transparent;border:1.5px solid #fff;color:#fff;border-radius:999px;padding:10px 18px;font-weight:700}
+  .err{color:#B21D41;font-size:13px;margin-top:10px;display:none}
+  .tag{font-size:12px;letter-spacing:.14em;color:var(--gold);font-weight:700;text-transform:uppercase;margin-top:22px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <img src="/logo-white.png" alt="REBUILD">
+  <p>Imagine REBUILD's proposed tire return and rewards system existed today. Tell us what you would do.</p>
+</header>
+<main>
+  <div class="note">Anonymous. No name, no account, nothing personal is collected. Your answers are <b>hypothetical pledges</b>, not actual tires collected. About 30 seconds.</div>
+
+  <section class="q" data-key="tires">
+    <h2><span class="num">1</span>How many used tires would you be willing to return?</h2>
+    <div class="chips" role="group">
+      <button class="chip" data-v="0">0</button><button class="chip" data-v="1">1</button><button class="chip" data-v="2">2</button><button class="chip" data-v="4">4 (a full set)</button><button class="chip" data-v="8">8</button>
+    </div>
+  </section>
+
+  <section class="q" data-key="motivation">
+    <h2><span class="num">2</span>What would motivate you most to participate?</h2>
+    <div class="chips" role="group">
+      <button class="chip" data-v="cash">Cash reward</button><button class="chip" data-v="discount">Discount on new tires</button><button class="chip" data-v="points">Loyalty points</button><button class="chip" data-v="environment">Environmental contribution</button>
+    </div>
+  </section>
+
+  <section class="q" data-key="wouldUse">
+    <h2><span class="num">3</span>Would you use products made from recycled tires if their safety and performance were verified?</h2>
+    <div class="chips" role="group"><button class="chip" data-v="yes">Yes</button><button class="chip" data-v="maybe">Maybe</button><button class="chip" data-v="no">No</button></div>
+  </section>
+
+  <section class="q" data-key="importance">
+    <h2><span class="num">4</span>How important is it to see the impact of your contribution?</h2>
+    <div class="scale" role="group"><button class="chip" data-v="1">1</button><button class="chip" data-v="2">2</button><button class="chip" data-v="3">3</button><button class="chip" data-v="4">4</button><button class="chip" data-v="5">5</button></div>
+    <div class="ends"><span>Not important</span><span>Very important</span></div>
+  </section>
+
+  <section class="q" data-key="convenient">
+    <h2><span class="num">5</span>Would you be more likely to recycle if the process were convenient and rewarding?</h2>
+    <div class="chips" role="group"><button class="chip" data-v="yes">Yes</button><button class="chip" data-v="maybe">Maybe</button><button class="chip" data-v="no">No</button></div>
+  </section>
+
+  <button class="submit" id="submit" disabled>Send my answers</button>
+  <div class="err" id="err">Couldn't send. Check your connection and try again.</div>
+
+  <div class="done" id="done">
+    <h3>Thank you!</h3>
+    <p>Look at the screen: your answer is now part of the room's collective impact.</p>
+    <button id="edit">Change my answers</button>
+  </div>
+  <p class="tag">Your individual contribution. Our collective impact.</p>
+</main>
+<script>
+(function(){
+  var KEY='rebuild_id', id;
+  try{ id=localStorage.getItem(KEY); if(!id){ id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(36).slice(2,10)); localStorage.setItem(KEY,id);} }
+  catch(e){ id=String(Date.now())+'-'+Math.random().toString(36).slice(2,10); }
+  var answers={};
+  var btn=document.getElementById('submit');
+  document.querySelectorAll('.q').forEach(function(q){
+    var k=q.getAttribute('data-key');
+    q.querySelectorAll('.chip').forEach(function(c){
+      c.setAttribute('aria-pressed','false');
+      c.addEventListener('click',function(){
+        q.querySelectorAll('.chip').forEach(function(o){o.setAttribute('aria-pressed','false');});
+        c.setAttribute('aria-pressed','true');
+        answers[k]=c.getAttribute('data-v');
+        btn.disabled=!('tires' in answers);
+      });
+    });
+  });
+  btn.addEventListener('click',function(){
+    btn.disabled=true; document.getElementById('err').style.display='none';
+    var body={id:id,tires:Number(answers.tires||0),motivation:answers.motivation||null,wouldUse:answers.wouldUse||null,importance:answers.importance?Number(answers.importance):null,convenient:answers.convenient||null};
+    fetch('/api/response',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){ if(!r.ok) throw new Error(); document.getElementById('done').style.display='block'; btn.style.display='none'; window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}); })
+      .catch(function(){ document.getElementById('err').style.display='block'; btn.disabled=false; });
+  });
+  document.getElementById('edit').addEventListener('click',function(){ document.getElementById('done').style.display='none'; btn.style.display='block'; btn.disabled=false; window.scrollTo({top:0,behavior:'smooth'}); });
+})();
+</script>
+</body>
+</html>

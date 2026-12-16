@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REBUILD Impact Calculator</title>
+<style>
+  :root{--green:#00332A;--green2:#0A4337;--gold:#C4995B;--lime:#8CC63F;--mint:#02CC99;--beige:#F5F1EA;--ink:#1C1F1E;--muted:#6B7069;--line:#E2DCD0;--warn:#9A5B13;--red:#B21D41}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Arial,Helvetica,sans-serif;background:var(--beige);color:var(--ink)}
+  header{background:var(--green);color:#fff;padding:18px 28px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+  header img{height:30px}
+  header h1{font-size:20px;font-weight:700}
+  header p{font-size:13px;color:#cfe0d7;margin-top:3px}
+  nav{display:flex;gap:6px;margin-left:auto}
+  nav button{background:transparent;border:1px solid #3c6b5f;color:#fff;border-radius:99px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:13px}
+  nav button.on{background:var(--lime);border-color:var(--lime);color:var(--green)}
+  .banner{background:#FFF3DC;border-bottom:1px solid #EBD3A6;color:#6b4a12;font-size:13px;padding:9px 28px;line-height:1.45}
+  .wrap{display:grid;grid-template-columns:380px 1fr;gap:22px;padding:22px 28px;max-width:1500px;margin:0 auto}
+  @media(max-width:980px){.wrap{grid-template-columns:1fr}}
+  .inputs{display:flex;flex-direction:column;gap:14px}
+  fieldset{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  legend{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:700;padding:0 6px}
+  .f{margin-top:10px}
+  .f label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;font-weight:700;color:var(--green)}
+  .f label .src{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:4px;white-space:nowrap}
+  .src.cited{background:#E2F2D3;color:#3B6B12}.src.assume{background:#FFF0D6;color:#8A5A10}.src.hypo{background:#EDE7F6;color:#5F007F}.src.survey{background:#DFF1FA;color:#0E5D7E}
+  .f .ctl{display:flex;gap:10px;align-items:center;margin-top:5px}
+  .f input[type=range]{flex:1;accent-color:var(--green)}
+  .f input[type=number]{width:96px;padding:5px 7px;border:1px solid var(--line);border-radius:6px;font-size:13px;text-align:right}
+  .f .unit{font-size:12px;color:var(--muted);width:62px}
+  .f select{width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;font-size:13px;margin-top:5px}
+  .outputs{display:flex;flex-direction:column;gap:18px;min-width:0}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:1250px){.cards{grid-template-columns:1fr}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .card h2{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--green);display:flex;align-items:center;gap:8px}
+  .card h2 i{width:10px;height:10px;border-radius:50%;display:inline-block}
+  .kpi{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #f0ebe1;align-items:baseline}
+  .kpi:last-child{border-bottom:0}
+  .kpi .k{font-size:13px;color:#3d423c;line-height:1.3}
+  .kpi .k small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+  .kpi .v{font-size:19px;font-weight:800;color:var(--green);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .kpi .v.neg{color:var(--red)}
+  .kpi.total .v{font-size:22px}
+  .note{font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:8px}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .panel h3{font-size:15px;color:var(--green)}
+  .panel h3 small{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
+  .cmp{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+  @media(max-width:900px){.cmp{grid-template-columns:repeat(2,1fr)}}
+  .col{border-radius:12px;padding:14px;background:#F7F4EE;border:1px solid var(--line)}
+  .col .t{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+  .col.with{background:#EAF4E0;border-color:#cfe5b8}.col.with .t{color:#3B6B12}
+  .col.target{background:#FBF2E3;border-color:#efdcb8}.col.target .t{color:#8A5A10}
+  .col .m{margin-top:10px}
+  .col .m b{display:block;font-size:20px;color:var(--green);font-variant-numeric:tabular-nums}
+  .col .m span{font-size:11.5px;color:#555}
+  .col .empty{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.4}
+  .barchart{margin-top:16px}
+  .br{display:grid;grid-template-columns:150px 1fr 110px;gap:10px;align-items:center;margin-top:8px;font-size:12.5px}
+  .br .tr{height:18px;background:#F0EBE1;border-radius:99px;overflow:hidden}
+  .br .fl{height:100%;border-radius:99px;transition:width .5s}
+  .br .val{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+  .tab{display:none}.tab.on{display:block}
+  .doc{max-width:1100px;margin:22px auto;padding:0 28px 40px}
+  .doc h2{font-size:20px;color:var(--green);margin:22px 0 8px}
+  .doc p,.doc li{font-size:14px;line-height:1.6;color:#2f342f}
+  .doc ul{padding-left:20px}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:10px;font-size:13px}
+  th{background:var(--green);color:#fff;text-align:left;padding:9px 10px;font-size:12px;letter-spacing:.04em}
+  td{padding:8px 10px;border-top:1px solid #efe9de;vertical-align:top;line-height:1.4}
+  td[contenteditable]{background:#FFFCF5;outline:none;min-width:70px}
+  td[contenteditable]:focus{background:#FFF3DC}
+  code{background:#F0EBE1;padding:1px 5px;border-radius:4px;font-size:12.5px}
+  a{color:#0E5D7E}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  .legend span{font-size:11px}
+  .print{margin-left:8px}
+</style>
+</head>
+<body>
+<header>
+  <img src="data:image/png;base64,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" alt="REBUILD">
+  <div><h1>Impact Calculator</h1><p>Explore scenarios for REBUILD Collect, Rewards and Materials</p></div>
+  <nav><button class="on" data-tab="calc">Calculator</button><button data-tab="method">Method &amp; sources</button><button data-tab="frame">Measurement framework</button></nav>
+</header>
+<div class="banner"><b>Scenario tool, not results.</b> Every output comes from the adjustable assumptions on the left. Nothing here has been measured yet. Rewards and financial figures are illustrative, not guaranteed. Gross CO₂ mineralized is not the same as net emissions reduction.</div>
+
+<div class="tab on" id="tab-calc">
+<div class="wrap">
+  <div class="inputs" id="inputs"></div>
+  <div class="outputs">
+    <div class="legend">
+      <span class="src cited">Cited</span><span class="src assume">Assumption</span><span class="src hypo">Hypothetical scenario</span><span class="src survey">Survey / hypothetical social input</span>
+    </div>
+    <div class="cards">
+      <div class="card"><h2><i style="background:#8CC63F"></i>Environmental</h2><div id="env"></div><p class="note">Partial lifecycle estimate. Excludes avoided virgin-material production, product manufacturing and end-of-life. A full LCA is required before any emissions claim.</p></div>
+      <div class="card"><h2><i style="background:#C4995B"></i>Economic</h2><div id="eco"></div><p class="note">Illustrative only. Before revenue from producer-responsibility fees, partnerships, sponsorships or product sales, which are not estimated here.</p></div>
+      <div class="card"><h2><i style="background:#02CC99"></i>Social</h2><div id="soc"></div><p class="note" id="socNote"></p></div>
+    </div>
+    <div class="panel">
+      <h3>Without REBUILD vs with REBUILD<small>per year · tires collected through the proposed scheme</small></h3>
+      <div class="cmp" id="cmp"></div>
+      <div class="barchart" id="chart"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="tab doc" id="tab-method">
+  <h2>How the numbers are calculated</h2>
+  <ul>
+    <li><b>Tires collected</b> = participants × tires returned per participant per year × years</li>
+    <li><b>Waste diverted (t)</b> = tires × average tire weight (kg) ÷ 1,000</li>
+    <li><b>Rubber recovered (t)</b> = waste diverted × recoverable rubber share</li>
+    <li><b>Flooring produced (m²)</b> = rubber recovered × production yield × 1,000 ÷ flooring mass per m²</li>
+    <li><b>Gross CO₂ mineralized (t)</b> = CO₂ captured per year × verified mineralization efficiency × years</li>
+    <li><b>Bricks (units)</b> = gross CO₂ mineralized × 1,000 ÷ CO₂ stored per brick</li>
+    <li><b>Process emissions (t CO₂e)</b> = waste × processing energy × grid factor + waste × distance × truck factor + CO₂ mineralized × capture/mineralization energy × grid factor</li>
+    <li><b>Partial net balance</b> = gross CO₂ mineralized − process emissions. This is <i>not</i> a net lifecycle reduction: it excludes avoided production of conventional materials, cement or binder in the bricks, product manufacturing and end of life.</li>
+    <li><b>Rewards</b> = tires × reward per tire. <b>Material value</b> = rubber recovered × granule market value. <b>Costs</b> = waste × collection and processing cost per tonne. <b>Illustrative balance</b> = value − costs − rewards.</li>
+    <li><b>Social indicators</b> are never calculated from tonnage. They come only from survey responses or clearly labelled hypothetical inputs.</li>
+  </ul>
+  <h2>Sources and status of each default</h2>
+  <table>
+    <tr><th>Input</th><th>Default</th><th>Status</th><th>Source / note</th></tr>
+    <tr><td>Average scrap tire weight</td><td>10.2 kg</td><td>Cited</td><td>US EPA WARM, Tires chapter: average scrap tire 22.5 lb. <a href="https://archive.epa.gov/epawaste/conserve/tools/warm/pdfs/Tires.pdf" target="_blank" rel="noopener">EPA</a></td></tr>
+    <tr><td>Recoverable rubber share</td><td>70%</td><td>Assumption</td><td>EPA WARM composition: rubber 74%, steel 11%, fibre 15% by weight. 70% allows for process losses. To be measured.</td></tr>
+    <tr><td>Rubber granule value</td><td>SAR 1,219 / t</td><td>Cited (industry)</td><td>US$325 per tonne for granules, presented at the BIR Tyres &amp; Rubber committee (2022), converted at SAR 3.75/US$. <a href="https://www.european-rubber-journal.com/article/2092306/persian-gulf-states-step-up-waste-tire-recycling-efforts" target="_blank" rel="noopener">European Rubber Journal</a></td></tr>
+    <tr><td>Saudi grid emission factor</td><td>0.569 kg CO₂e / kWh</td><td>Cited</td><td>Ember data for 2021, as reported by Climate Scorecard. <a href="https://www.climatescorecard.org/?p=28307" target="_blank" rel="noopener">Climate Scorecard</a></td></tr>
+    <tr><td>CO₂ stored per brick</td><td>2.0 kg</td><td>Cited (company claim)</td><td>Carbicrete reports cutting about 2 kg of CO₂ per concrete masonry unit. <a href="https://www.dezeen.com/2021/06/15/carbon-capturing-concrete-carbicrete/" target="_blank" rel="noopener">Dezeen</a>. Must be verified for REBUILD's own mix.</td></tr>
+    <tr><td>Mineralization efficiency</td><td>50%</td><td>Assumption</td><td>Placeholder. Peer-reviewed analysis finds that the benefits of several commercial CO₂ mineralization products are overstated. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11260098" target="_blank" rel="noopener">PNAS 2024</a></td></tr>
+    <tr><td>Processing energy, transport, capture energy, costs, yield, flooring mass</td><td>see inputs</td><td>Assumption</td><td>Placeholders for discussion only. Replace with supplier quotes, pilot measurements and a full LCA.</td></tr>
+    <tr><td>Reward per tire</td><td>SAR 10</td><td>Hypothetical</td><td>Not a commitment. Viability must be validated.</td></tr>
+  </table>
+  <h2>Why a rewards model? Evidence from deposit-return systems</h2>
+  <p>REBUILD Rewards is inspired by beverage container deposit-return systems. Michigan's bottle bill sets a 10-cent deposit, and 89% of deposits were refunded in 2018 (<a href="https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/EGLE_Michigan_Bottle_Bill_Mar2024.pdf" target="_blank" rel="noopener">Michigan House Fiscal Agency</a>). When Oregon raised its deposit from 5 to 10 cents, its redemption rate climbed 22 percentage points in three years (<a href="https://resource-recycling.com/?p=13032" target="_blank" rel="noopener">Resource Recycling</a>). The size of the incentive matters.</p>
+  <p><b>Important:</b> REBUILD Rewards is a <i>proposed</i> model adapted to used tires. It is not an existing Saudi deposit-return regulation, and its financial viability has not been validated.</p>
+  <h2>Possible funding mechanisms (to be explored)</h2>
+  <ul><li>Revenue from recovered materials (rubber granules, steel)</li><li>Producer responsibility schemes, in which tire producers or importers fund end-of-life recovery</li><li>Commercial partnerships with workshops, tire retailers and manufacturers</li><li>Sponsorships, for example sports facility or community programmes</li></ul>
+</div>
+
+<div class="tab doc" id="tab-frame">
+  <h2>Long-term impact measurement framework</h2>
+  <p>Structure: <b>Baseline → Current performance → Target.</b> Baseline is measured before any pilot. "Current" is filled only from real operational or survey data. Cells in the Baseline, Current and Target columns can be edited.</p>
+  <table id="fw"></table>
+  <p class="note" style="margin-top:12px">Data sources: operational records (collection logs, weighbridge, production records), lab testing, lifecycle assessment, financial accounts, and baseline and follow-up surveys of participants, workshops and communities. Reporting: quarterly operational dashboard; annual impact report.</p>
+</div>
+
+<script>
+var INPUTS = [
+ {g:'Participation', items:[
+  {id:'participants',l:'Participating individuals',v:10000,min:0,max:500000,step:500,u:'people',s:'hypo'},
+  {id:'tiresPer',l:'Tires returned per participant per year',v:4,min:0,max:8,step:1,u:'tires',s:'hypo'},
+  {id:'years',l:'Project duration',v:3,min:1,max:10,step:1,u:'years',s:'hypo'},
+  {id:'target',l:'Target tires per year',v:100000,min:0,max:2000000,step:5000,u:'tires',s:'hypo'},
+  {id:'actual',l:'Actual tires collected per year (when available)',v:0,min:0,max:2000000,step:1000,u:'tires',s:'hypo',note:'Leave at 0 until real data exists'}]},
+ {g:'Tires and rubber', items:[
+  {id:'tireKg',l:'Average tire weight',v:10.2,min:5,max:60,step:0.1,u:'kg',s:'cited'},
+  {id:'recoverable',l:'Recoverable rubber',v:70,min:40,max:85,step:1,u:'%',s:'assume'},
+  {id:'yield',l:'Production yield (granules to flooring)',v:85,min:50,max:100,step:1,u:'%',s:'assume'},
+  {id:'floorKg',l:'Flooring mass per m²',v:11,min:5,max:40,step:0.5,u:'kg/m²',s:'assume'}]},
+ {g:'CO₂ bricks', items:[
+  {id:'co2',l:'CO₂ captured per year',v:1000,min:0,max:100000,step:100,u:'t/yr',s:'hypo'},
+  {id:'minEff',l:'Verified mineralization efficiency',v:50,min:0,max:100,step:1,u:'%',s:'assume'},
+  {id:'perBrick',l:'CO₂ stored per brick',v:2.0,min:0.1,max:10,step:0.1,u:'kg',s:'cited'}]},
+ {g:'Economics', items:[
+  {id:'reward',l:'Reward per eligible tire',v:10,min:0,max:50,step:1,u:'SAR',s:'hypo'},
+  {id:'cost',l:'Collection and processing cost',v:600,min:0,max:3000,step:50,u:'SAR/t',s:'assume'},
+  {id:'value',l:'Rubber granule value',v:1219,min:0,max:4000,step:10,u:'SAR/t',s:'cited'}]},
+ {g:'Lifecycle emissions (partial)', items:[
+  {id:'procKwh',l:'Tire processing energy',v:150,min:0,max:600,step:10,u:'kWh/t',s:'assume'},
+  {id:'grid',l:'Grid emission factor',v:0.569,min:0,max:1.2,step:0.001,u:'kg/kWh',s:'cited'},
+  {id:'km',l:'Average transport distance',v:100,min:0,max:1500,step:10,u:'km',s:'assume'},
+  {id:'truck',l:'Truck emission factor',v:0.10,min:0,max:0.5,step:0.01,u:'kg/t·km',s:'assume'},
+  {id:'minKwh',l:'Capture and mineralization energy',v:400,min:0,max:2000,step:10,u:'kWh/t CO₂',s:'assume'}]},
+ {g:'Social (survey or hypothetical)', items:[
+  {id:'socSource',l:'Source of social inputs',type:'select',opts:['Hypothetical (no survey yet)','Survey results'],s:'survey'},
+  {id:'surveyN',l:'Survey respondents (if survey)',v:0,min:0,max:5000,step:1,u:'people',s:'survey'},
+  {id:'partRate',l:'Participation rate (of eligible residents)',v:20,min:0,max:100,step:1,u:'%',s:'survey'},
+  {id:'willing',l:'Willing to recycle tires',v:60,min:0,max:100,step:1,u:'%',s:'survey'},
+  {id:'incentive',l:'Preferred incentive type',type:'select',opts:['Cash reward','Discount on new tires','Loyalty points','Environmental contribution'],s:'survey'},
+  {id:'satisfaction',l:'Community satisfaction',v:3.5,min:1,max:5,step:0.1,u:'/ 5',s:'survey'},
+  {id:'perceived',l:'Perceived personal contribution',v:3.5,min:1,max:5,step:0.1,u:'/ 5',s:'survey'},
+  {id:'trust',l:'Stakeholder trust',v:3.0,min:1,max:5,step:0.1,u:'/ 5',s:'survey'}]}
+];
+var SRC = {cited:'Cited',assume:'Assumption',hypo:'Hypothetical',survey:'Survey / hypo'};
+var root = document.getElementById('inputs'), S = {};
+INPUTS.forEach(function(grp){
+  var fs = document.createElement('fieldset'); var lg = document.createElement('legend'); lg.textContent = grp.g; fs.appendChild(lg);
+  grp.items.forEach(function(it){
+    var f = document.createElement('div'); f.className = 'f';
+    var lab = document.createElement('label'); var t = document.createElement('span'); t.textContent = it.l; var sc = document.createElement('span'); sc.className = 'src ' + it.s; sc.textContent = SRC[it.s];
+    lab.appendChild(t); lab.appendChild(sc); f.appendChild(lab);
+    if (it.type === 'select') {
+      var sel = document.createElement('select'); it.opts.forEach(function(o){ var op = document.createElement('option'); op.textContent = o; sel.appendChild(op); });
+      sel.onchange = function(){ S[it.id] = sel.value; calc(); }; S[it.id] = it.opts[0]; f.appendChild(sel);
+    } else {
+      var c = document.createElement('div'); c.className = 'ctl';
+      var r = document.createElement('input'); r.type = 'range'; r.min = it.min; r.max = it.max; r.step = it.step; r.value = it.v;
+      var n = document.createElement('input'); n.type = 'number'; n.min = it.min; n.max = it.max; n.step = it.step; n.value = it.v;
+      var u = document.createElement('span'); u.className = 'unit'; u.textContent = it.u;
+      r.oninput = function(){ n.value = r.value; S[it.id] = Number(r.value); calc(); };
+      n.oninput = function(){ var v = Number(n.value); if (!isNaN(v)) { r.value = v; S[it.id] = v; calc(); } };
+      S[it.id] = it.v; c.appendChild(r); c.appendChild(n); c.appendChild(u); f.appendChild(c);
+    }
+    if (it.note) { var nt = document.createElement('div'); nt.className = 'note'; nt.textContent = it.note; f.appendChild(nt); }
+    fs.appendChild(f);
+  });
+  root.appendChild(fs);
+});
+
+function fmt(x, d){ if (!isFinite(x)) return '–'; var a = Math.abs(x);
+  if (d === undefined) d = a >= 100 ? 0 : a >= 10 ? 1 : 2;
+  return x.toLocaleString('en-US', {maximumFractionDigits:d, minimumFractionDigits:0}); }
+function kpi(el, rows){ el.innerHTML = ''; rows.forEach(function(r){
+  var d = document.createElement('div'); d.className = 'kpi' + (r.total ? ' total' : '');
+  var k = document.createElement('div'); k.className = 'k'; k.textContent = r.k; if (r.s){ var sm = document.createElement('small'); sm.textContent = r.s; k.appendChild(sm); }
+  var v = document.createElement('div'); v.className = 'v' + (r.neg ? ' neg' : ''); v.textContent = r.v;
+  d.appendChild(k); d.appendChild(v); el.appendChild(d); }); }
+
+function calc(){
+  var y = S.years, tiresYr = S.participants * S.tiresPer, tires = tiresYr * y;
+  var wasteT = tires * S.tireKg / 1000, rubberT = wasteT * S.recoverable / 100;
+  var floorM2 = rubberT * 1000 * (S.yield / 100) / S.floorKg;
+  var co2Min = S.co2 * (S.minEff / 100) * y, bricks = co2Min * 1000 / S.perBrick;
+  var emProc = wasteT * S.procKwh * S.grid / 1000, emTrans = wasteT * S.km * S.truck / 1000, emMin = co2Min * S.minKwh * S.grid / 1000;
+  var emTot = emProc + emTrans + emMin, net = co2Min - emTot;
+  kpi(document.getElementById('env'), [
+    {k:'Tires collected', s:fmt(tiresYr)+' per year × '+y+' yr', v:fmt(tires)},
+    {k:'Waste diverted', s:'tonnes of used tires', v:fmt(wasteT)+' t'},
+    {k:'Rubber recovered', v:fmt(rubberT)+' t'},
+    {k:'Potential flooring', s:'at stated yield and mass per m²', v:fmt(floorM2)+' m²'},
+    {k:'Gross CO₂ mineralized', s:'≈ '+fmt(bricks)+' bricks', v:fmt(co2Min)+' t'},
+    {k:'Process emissions', s:'processing '+fmt(emProc)+' · transport '+fmt(emTrans)+' · capture/mineralization '+fmt(emMin)+' t', v:fmt(emTot)+' t CO₂e'},
+    {k:'Partial net balance', s:'gross mineralized − process emissions; not a lifecycle result', v:(net>=0?'':'−')+fmt(Math.abs(net))+' t CO₂e', neg:net<0, total:true}
+  ]);
+  var rewards = tires * S.reward, perPerson = S.tiresPer * S.reward * y, value = rubberT * S.value, cost = wasteT * S.cost, bal = value - cost - rewards;
+  kpi(document.getElementById('eco'), [
+    {k:'Reward per participant', s:'over '+y+' years', v:'SAR '+fmt(perPerson)},
+    {k:'Total rewards distributed', v:'SAR '+fmt(rewards)},
+    {k:'Material recovery value', s:'rubber granules only', v:'SAR '+fmt(value)},
+    {k:'Collection and processing costs', v:'SAR '+fmt(cost)},
+    {k:'Illustrative balance', s:'value − costs − rewards; gap to be covered by other funding', v:(bal>=0?'SAR ':'−SAR ')+fmt(Math.abs(bal)), neg:bal<0, total:true},
+    {k:'Potential commercial value of products', s:'requires market pricing: not estimated', v:'—'}
+  ]);
+  var src = S.socSource.indexOf('Survey') === 0 ? 'Survey' + (S.surveyN ? ' (n = '+S.surveyN+')' : ' (n not entered)') : 'Hypothetical';
+  kpi(document.getElementById('soc'), [
+    {k:'Participants', s:'scenario input', v:fmt(S.participants)},
+    {k:'Participation rate', s:src, v:fmt(S.partRate)+'%'},
+    {k:'Willingness to recycle', s:src, v:fmt(S.willing)+'%'},
+    {k:'Preferred incentive', s:src, v:S.incentive},
+    {k:'Community satisfaction', s:src, v:S.satisfaction.toFixed(1)+' / 5'},
+    {k:'Perceived contribution', s:src, v:S.perceived.toFixed(1)+' / 5'},
+    {k:'Stakeholder trust', s:src, v:S.trust.toFixed(1)+' / 5'}
+  ]);
+  document.getElementById('socNote').textContent = src === 'Hypothetical' ? 'Hypothetical inputs. Social outcomes are never inferred from tonnage. Replace with real survey results.' : 'Survey-based inputs as entered. Not derived from tonnage.';
+
+  var w = S.tireKg / 1000;
+  var cols = [
+    {c:'without', t:'Without REBUILD', tires:0, note:'No organised tire return through REBUILD. Current Saudi recovery rate not measured here.'},
+    {c:'with', t:'With REBUILD · projected', tires:tiresYr},
+    {c:'target', t:'Target', tires:S.target},
+    {c:'actual', t:'Actual', tires:S.actual, none:S.actual===0}
+  ];
+  var cmp = document.getElementById('cmp'); cmp.innerHTML = '';
+  cols.forEach(function(o){
+    var d = document.createElement('div'); d.className = 'col ' + o.c;
+    var t = document.createElement('div'); t.className = 't'; t.textContent = o.t; d.appendChild(t);
+    if (o.none) { var e = document.createElement('div'); e.className = 'empty'; e.textContent = 'No implementation data yet. Shown only once real data exists.'; d.appendChild(e); }
+    else {
+      [[fmt(o.tires),'tires collected / yr'],[fmt(o.tires*w)+' t','waste diverted / yr'],[fmt(o.tires*w*S.recoverable/100)+' t','rubber recovered / yr'],['SAR '+fmt(o.tires*S.reward),'rewards / yr']].forEach(function(m){
+        var md = document.createElement('div'); md.className = 'm'; var b = document.createElement('b'); b.textContent = m[0]; var s = document.createElement('span'); s.textContent = m[1]; md.appendChild(b); md.appendChild(s); d.appendChild(md); });
+      if (o.note){ var nn = document.createElement('div'); nn.className='empty'; nn.textContent=o.note; d.appendChild(nn); }
+    }
+    cmp.appendChild(d);
+  });
+  var mx = Math.max(tiresYr, S.target, S.actual, 1), ch = document.getElementById('chart'); ch.innerHTML = '';
+  [['Without REBUILD',0,'#B8B2A6'],['Projected',tiresYr,'#8CC63F'],['Target',S.target,'#C4995B'],['Actual',S.actual,'#02CC99']].forEach(function(b){
+    var r = document.createElement('div'); r.className = 'br';
+    var l = document.createElement('div'); l.textContent = b[0];
+    var tr = document.createElement('div'); tr.className = 'tr'; var fl = document.createElement('div'); fl.className = 'fl'; fl.style.width = (100*b[1]/mx)+'%'; fl.style.background = b[2]; tr.appendChild(fl);
+    var v = document.createElement('div'); v.className = 'val'; v.textContent = (b[0]==='Actual' && !b[1]) ? 'no data yet' : fmt(b[1])+' tires';
+    r.appendChild(l); r.appendChild(tr); r.appendChild(v); ch.appendChild(r);
+  });
+}
+calc();
+
+var FW = [
+ ['Environmental','Waste diverted from disposal','tonnes / yr','Weighbridge and collection logs','Monthly'],
+ ['Environmental','Rubber recovered','tonnes / yr','Production records','Monthly'],
+ ['Environmental','CO₂ mineralized (gross)','t CO₂ / yr','Lab-verified uptake × production','Quarterly'],
+ ['Environmental','Net lifecycle emissions','t CO₂e / yr','ISO 14040/44 lifecycle assessment','Annual'],
+ ['Environmental','Secondary pollution risk','pass / fail','Leaching, toxicity and air-quality tests','Per batch / annual'],
+ ['Environmental','Material production efficiency','% yield','Production records','Monthly'],
+ ['Economic','Rewards distributed','SAR','Rewards platform','Monthly'],
+ ['Economic','Participation cost per tire','SAR / tire','Finance records','Quarterly'],
+ ['Economic','Material recovery revenue','SAR','Sales records','Quarterly'],
+ ['Economic','Operational costs','SAR','Finance records','Quarterly'],
+ ['Economic','Jobs supported (potential)','FTE','HR and partner reports','Annual'],
+ ['Economic','Financial viability','cost recovery %','Finance model vs actuals','Annual'],
+ ['Social','Community participation','participants, % of eligible','Platform data','Monthly'],
+ ['Social','Recycling awareness','% aware','Baseline and follow-up survey','Twice a year'],
+ ['Social','Motivation to participate','% by incentive type','Survey','Twice a year'],
+ ['Social','Perceived personal contribution','1–5 score','Survey','Twice a year'],
+ ['Social','Customer satisfaction','1–5 score','Post-return survey','Continuous'],
+ ['Social','Stakeholder confidence','1–5 score','Stakeholder interviews and survey','Annual'],
+ ['Social','Accessibility and convenience','avg. distance to drop-off; % satisfied','GIS and survey','Twice a year']];
+var t = document.getElementById('fw');
+var h = document.createElement('tr'); ['Dimension','Indicator','Unit','Baseline','Current','Target','Data source','Frequency'].forEach(function(x){ var th = document.createElement('th'); th.textContent = x; h.appendChild(th); }); t.appendChild(h);
+FW.forEach(function(r){ var tr = document.createElement('tr');
+  [r[0],r[1],r[2],'to measure','—','to set',r[3],r[4]].forEach(function(x,i){ var td = document.createElement('td'); td.textContent = x; if (i>=3 && i<=5) td.contentEditable = 'true'; tr.appendChild(td); });
+  t.appendChild(tr); });
+
+document.querySelectorAll('nav button').forEach(function(b){ b.onclick = function(){
+  document.querySelectorAll('nav button').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on');
+  document.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('on'); }); document.getElementById('tab-'+b.dataset.tab).classList.add('on'); }; });
+</script>
+</body>
+</html>

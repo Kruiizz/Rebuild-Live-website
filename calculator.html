@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REBUILD Impact Calculator</title>
+<style>
+  :root{--green:#00332A;--green2:#0A4337;--gold:#C4995B;--lime:#8CC63F;--mint:#02CC99;--beige:#F5F1EA;--ink:#1C1F1E;--muted:#6B7069;--line:#E2DCD0;--warn:#9A5B13;--red:#B21D41}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Arial,Helvetica,sans-serif;background:var(--beige);color:var(--ink)}
+  header{background:var(--green);color:#fff;padding:18px 28px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+  header img{height:30px}
+  header h1{font-size:20px;font-weight:700}
+  header p{font-size:13px;color:#cfe0d7;margin-top:3px}
+  nav{display:flex;gap:6px;margin-left:auto}
+  nav button{background:transparent;border:1px solid #3c6b5f;color:#fff;border-radius:99px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:13px}
+  nav button.on{background:var(--lime);border-color:var(--lime);color:var(--green)}
+  .banner{background:#FFF3DC;border-bottom:1px solid #EBD3A6;color:#6b4a12;font-size:13px;padding:9px 28px;line-height:1.45}
+  .wrap{display:grid;grid-template-columns:380px 1fr;gap:22px;padding:22px 28px;max-width:1500px;margin:0 auto}
+  @media(max-width:980px){.wrap{grid-template-columns:1fr}}
+  .inputs{display:flex;flex-direction:column;gap:14px}
+  fieldset{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  legend{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:700;padding:0 6px}
+  .f{margin-top:10px}
+  .f label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;font-weight:700;color:var(--green)}
+  .f label .src{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:4px;white-space:nowrap}
+  .src.cited{background:#E2F2D3;color:#3B6B12}.src.assume{background:#FFF0D6;color:#8A5A10}.src.hypo{background:#EDE7F6;color:#5F007F}.src.survey{background:#DFF1FA;color:#0E5D7E}
+  .f .ctl{display:flex;gap:10px;align-items:center;margin-top:5px}
+  .f input[type=range]{flex:1;accent-color:var(--green)}
+  .f input[type=number]{width:96px;padding:5px 7px;border:1px solid var(--line);border-radius:6px;font-size:13px;text-align:right}
+  .f .unit{font-size:12px;color:var(--muted);width:62px}
+  .f select{width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;font-size:13px;margin-top:5px}
+  .outputs{display:flex;flex-direction:column;gap:18px;min-width:0}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:1250px){.cards{grid-template-columns:1fr}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .card h2{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--green);display:flex;align-items:center;gap:8px}
+  .card h2 i{width:10px;height:10px;border-radius:50%;display:inline-block}
+  .kpi{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #f0ebe1;align-items:baseline}
+  .kpi:last-child{border-bottom:0}
+  .kpi .k{font-size:13px;color:#3d423c;line-height:1.3}
+  .kpi .k small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+  .kpi .v{font-size:19px;font-weight:800;color:var(--green);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .kpi .v.neg{color:var(--red)}
+  .kpi.total .v{font-size:22px}
+  .note{font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:8px}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .panel h3{font-size:15px;color:var(--green)}
+  .panel h3 small{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
+  .cmp{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+  @media(max-width:900px){.cmp{grid-template-columns:repeat(2,1fr)}}
+  .col{border-radius:12px;padding:14px;background:#F7F4EE;border:1px solid var(--line)}
+  .col .t{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+  .col.with{background:#EAF4E0;border-color:#cfe5b8}.col.with .t{color:#3B6B12}
+  .col.target{background:#FBF2E3;border-color:#efdcb8}.col.target .t{color:#8A5A10}
+  .col .m{margin-top:10px}
+  .col .m b{display:block;font-size:20px;color:var(--green);font-variant-numeric:tabular-nums}
+  .col .m span{font-size:11.5px;color:#555}
+  .col .empty{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.4}
+  .barchart{margin-top:16px}
+  .br{display:grid;grid-template-columns:150px 1fr 110px;gap:10px;align-items:center;margin-top:8px;font-size:12.5px}
+  .br .tr{height:18px;background:#F0EBE1;border-radius:99px;overflow:hidden}
+  .br .fl{height:100%;border-radius:99px;transition:width .5s}
+  .br .val{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+  .tab{display:none}.tab.on{display:block}
+  .doc{max-width:1100px;margin:22px auto;padding:0 28px 40px}
+  .doc h2{font-size:20px;color:var(--green);margin:22px 0 8px}
+  .doc p,.doc li{font-size:14px;line-height:1.6;color:#2f342f}
+  .doc ul{padding-left:20px}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:10px;font-size:13px}
+  th{background:var(--green);color:#fff;text-align:left;padding:9px 10px;font-size:12px;letter-spacing:.04em}
+  td{padding:8px 10px;border-top:1px solid #efe9de;vertical-align:top;line-height:1.4}
+  td[contenteditable]{background:#FFFCF5;outline:none;min-width:70px}
+  td[contenteditable]:focus{background:#FFF3DC}
+  code{background:#F0EBE1;padding:1px 5px;border-radius:4px;font-size:12.5px}
+  a{color:#0E5D7E}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  .legend span{font-size:11px}
+  .print{margin-left:8px}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo-white.png" alt="REBUILD">
+  <div><h1>Impact Calculator</h1><p>Explore scenarios for REBUILD Collect, Rewards and Materials</p></div>
+  <nav><button class="on" data-tab="calc">Calculator</button><button data-tab="method">Method &amp; sources</button><button data-tab="frame">Measurement framework</button></nav>
+</header>
+<div class="banner"><b>Scenario tool, not results.</b> Every output comes from the adjustable assumptions on the left. Nothing here has been measured yet. Rewards and financial figures are illustrative, not guaranteed. Gross CO₂ mineralized is not the same as net emissions reduction.</div>
+
+<div class="tab on" id="tab-calc">
+<div class="wrap">
+  <div class="inputs" id="inputs"></div>
+  <div class="outputs">
+    <div class="legend">
+      <span class="src cited">Cited</span><span class="src assume">Assumption</span><span class="src hypo">Hypothetical scenario</span><span class="src survey">Survey / hypothetical social input</span>
+    </div>
+    <div class="cards">
+      <div class="card"><h2><i style="background:#8CC63F"></i>Environmental</h2><div id="env"></div><p class="note">Partial lifecycle estimate. Excludes avoided virgin-material production, product manufacturing and end-of-life. A full LCA is required before any emissions claim.</p></div>
+      <div class="card"><h2><i style="background:#C4995B"></i>Economic</h2><div id="eco"></div><p class="note">Illustrative only. Before revenue from producer-responsibility fees, partnerships, sponsorships or product sales, which are not estimated here.</p></div>
+      <div class="card"><h2><i style="background:#02CC99"></i>Social</h2><div id="soc"></div><p class="note" id="socNote"></p></div>
+    </div>
+    <div class="panel">
+      <h3>Without REBUILD vs with REBUILD<small>per year · tires collected through the proposed scheme</small></h3>
+      <div class="cmp" id="cmp"></div>
+      <div class="barchart" id="chart"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="tab doc" id="tab-method">
+  <h2>How the numbers are calculated</h2>
+  <ul>
+    <li><b>Tires collected</b> = participants × tires returned per participant per year × years</li>
+    <li><b>Waste diverted (t)</b> = tires × average tire weight (kg) ÷ 1,000</li>
+    <li><b>Rubber recovered (t)</b> = waste diverted × recoverable rubber share</li>
+    <li><b>Flooring produced (m²)</b> = rubber recovered × production yield × 1,000 ÷ flooring mass per m²</li>
+    <li><b>Gross CO₂ mineralized (t)</b> = CO₂ captured per year × verified mineralization efficiency × years</li>
+    <li><b>Bricks (units)</b> = gross CO₂ mineralized × 1,000 ÷ CO₂ stored per brick</li>
+    <li><b>Process emissions (t CO₂e)</b> = waste × processing energy × grid factor + waste × distance × truck factor + CO₂ mineralized × capture/mineralization energy × grid factor</li>
+    <li><b>Partial net balance</b> = gross CO₂ mineralized − process emissions. This is <i>not</i> a net lifecycle reduction: it excludes avoided production of conventional materials, cement or binder in the bricks, product manufacturing and end of life.</li>
+    <li><b>Rewards</b> = tires × reward per tire. <b>Material value</b> = rubber recovered × granule market value. <b>Costs</b> = waste × collection and processing cost per tonne. <b>Illustrative balance</b> = value − costs − rewards.</li>
+    <li><b>Social indicators</b> are never calculated from tonnage. They come only from survey responses or clearly labelled hypothetical inputs.</li>
+  </ul>
+  <h2>Sources and status of each default</h2>
+  <table>
+    <tr><th>Input</th><th>Default</th><th>Status</th><th>Source / note</th></tr>
+    <tr><td>Average scrap tire weight</td><td>10.2 kg</td><td>Cited</td><td>US EPA WARM, Tires chapter: average scrap tire 22.5 lb. <a href="https://archive.epa.gov/epawaste/conserve/tools/warm/pdfs/Tires.pdf" target="_blank" rel="noopener">EPA</a></td></tr>
+    <tr><td>Recoverable rubber share</td><td>70%</td><td>Assumption</td><td>EPA WARM composition: rubber 74%, steel 11%, fibre 15% by weight. 70% allows for process losses. To be measured.</td></tr>
+    <tr><td>Rubber granule value</td><td>SAR 1,219 / t</td><td>Cited (industry)</td><td>US$325 per tonne for granules, presented at the BIR Tyres &amp; Rubber committee (2022), converted at SAR 3.75/US$. <a href="https://www.european-rubber-journal.com/article/2092306/persian-gulf-states-step-up-waste-tire-recycling-efforts" target="_blank" rel="noopener">European Rubber Journal</a></td></tr>
+    <tr><td>Saudi grid emission factor</td><td>0.569 kg CO₂e / kWh</td><td>Cited</td><td>Ember data for 2021, as reported by Climate Scorecard. <a href="https://www.climatescorecard.org/?p=28307" target="_blank" rel="noopener">Climate Scorecard</a></td></tr>
+    <tr><td>CO₂ stored per brick</td><td>2.0 kg</td><td>Cited (company claim)</td><td>Carbicrete reports cutting about 2 kg of CO₂ per concrete masonry unit. <a href="https://www.dezeen.com/2021/06/15/carbon-capturing-concrete-carbicrete/" target="_blank" rel="noopener">Dezeen</a>. Must be verified for REBUILD's own mix.</td></tr>
+    <tr><td>Mineralization efficiency</td><td>50%</td><td>Assumption</td><td>Placeholder. Peer-reviewed analysis finds that the benefits of several commercial CO₂ mineralization products are overstated. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11260098" target="_blank" rel="noopener">PNAS 2024</a></td></tr>
+    <tr><td>Processing energy, transport, capture energy, costs, yield, flooring mass</td><td>see inputs</td><td>Assumption</td><td>Placeholders for discussion only. Replace with supplier quotes, pilot measurements and a full LCA.</td></tr>
+    <tr><td>Reward per tire</td><td>SAR 10</td><td>Hypothetical</td><td>Not a commitment. Viability must be validated.</td></tr>
+  </table>
+  <h2>Why a rewards model? Evidence from deposit-return systems</h2>
+  <p>REBUILD Rewards is inspired by beverage container deposit-return systems. Michigan's bottle bill sets a 10-cent deposit, and 89% of deposits were refunded in 2018 (<a href="https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/EGLE_Michigan_Bottle_Bill_Mar2024.pdf" target="_blank" rel="noopener">Michigan House Fiscal Agency</a>). When Oregon raised its deposit from 5 to 10 cents, its redemption rate climbed 22 percentage points in three years (<a href="https://resource-recycling.com/?p=13032" target="_blank" rel="noopener">Resource Recycling</a>). The size of the incentive matters.</p>
+  <p><b>Important:</b> REBUILD Rewards is a <i>proposed</i> model adapted to used tires. It is not an existing Saudi deposit-return regulation, and its financial viability has not been validated.</p>
+  <h2>Possible funding mechanisms (to be explored)</h2>
+  <ul><li>Revenue from recovered materials (rubber granules, steel)</li><li>Producer responsibility schemes, in which tire producers or importers fund end-of-life recovery</li><li>Commercial partnerships with workshops, tire retailers and manufacturers</li><li>Sponsorships, for example sports facility or community programmes</li></ul>
+</div>
+
+<div class="tab doc" id="tab-frame">
+  <h2>Long-term impact measurement framework</h2>
+  <p>Structure: <b>Baseline → Current performance → Target.</b> Baseline is measured before any pilot. "Current" is filled only from real operational or survey data. Cells in the Baseline, Current and Target columns can be edited.</p>
+  <table id="fw"></table>
+  <p class="note" style="margin-top:12px">Data sources: operational records (collection logs, weighbridge, production records), lab testing, lifecycle assessment, financial accounts, and baseline and follow-up surveys of participants, workshops and communities. Reporting: quarterly operational dashboard; annual impact report.</p>
+</div>
+
+<script>
+var INPUTS = [
+ {g:'Participation', items:[
+  {id:'participants',l:'Participating individuals',v:10000,min:0,max:500000,step:500,u:'people',s:'hypo'},
+  {id:'tiresPer',l:'Tires returned per participant per year',v:4,min:0,max:8,step:1,u:'tires',s:'hypo'},
+  {id:'years',l:'Project duration',v:3,min:1,max:10,step:1,u:'years',s:'hypo'},
+  {id:'target',l:'Target tires per year',v:100000,min:0,max:2000000,step:5000,u:'tires',s:'hypo'},
+  {id:'actual',l:'Actual tires collected per year (when available)',v:0,min:0,max:2000000,step:1000,u:'tires',s:'hypo',note:'Leave at 0 until real data exists'}]},
+ {g:'Tires and rubber', items:[
+  {id:'tireKg',l:'Average tire weight',v:10.2,min:5,max:60,step:0.1,u:'kg',s:'cited'},
+  {id:'recoverable',l:'Recoverable rubber',v:70,min:40,max:85,step:1,u:'%',s:'assume'},
+  {id:'yield',l:'Production yield (granules to flooring)',v:85,min:50,max:100,step:1,u:'%',s:'assume'},
+  {id:'floorKg',l:'Flooring mass per m²',v:11,min:5,max:40,step:0.5,u:'kg/m²',s:'assume'}]},
+ {g:'CO₂ bricks', items:[
+  {id:'co2',l:'CO₂ captured per year',v:1000,min:0,max:100000,step:100,u:'t/yr',s:'hypo'},
+  {id:'minEff',l:'Verified mineralization efficiency',v:50,min:0,max:100,step:1,u:'%',s:'assume'},
+  {id:'perBrick',l:'CO₂ stored per brick',v:2.0,min:0.1,max:10,step:0.1,u:'kg',s:'cited'}]},
+ {g:'Economics', items:[
+  {id:'reward',l:'Reward per eligible tire',v:10,min:0,max:50,step:1,u:'SAR',s:'hypo'},
+  {id:'cost',l:'Collection and processing cost',v:600,min:0,max:3000,step:50,u:'SAR/t',s:'assume'},
+  {id:'value',l:'Rubber granule value',v:1219,min:0,max:4000,step:10,u:'SAR/t',s:'cited'}]},
+ {g:'Lifecycle emissions (partial)', items:[
+  {id:'procKwh',l:'Tire processing energy',v:150,min:0,max:600,step:10,u:'kWh/t',s:'assume'},
+  {id:'grid',l:'Grid emission factor',v:0.569,min:0,max:1.2,step:0.001,u:'kg/kWh',s:'cited'},
+  {id:'km',l:'Average transport distance',v:100,min:0,max:1500,step:10,u:'km',s:'assume'},
+  {id:'truck',l:'Truck emission factor',v:0.10,min:0,max:0.5,step:0.01,u:'kg/t·km',s:'assume'},
+  {id:'minKwh',l:'Capture and mineralization energy',v:400,min:0,max:2000,step:10,u:'kWh/t CO₂',s:'assume'}]},
+ {g:'Social (survey or hypothetical)', items:[
+  {id:'socSource',l:'Source of social inputs',type:'select',opts:['Hypothetical (no survey yet)','Survey results'],s:'survey'},
+  {id:'surveyN',l:'Survey respondents (if survey)',v:0,min:0,max:5000,step:1,u:'people',s:'survey'},
+  {id:'partRate',l:'Participation rate (of eligible residents)',v:20,min:0,max:100,step:1,u:'%',s:'survey'},
+  {id:'willing',l:'Willing to recycle tires',v:60,min:0,max:100,step:1,u:'%',s:'survey'},
+  {id:'incentive',l:'Preferred incentive type',type:'select',opts:['Cash reward','Discount on new tires','Loyalty points','Environmental contribution'],s:'survey'},
+  {id:'satisfaction',l:'Community satisfaction',v:3.5,min:1,max:5,step:0.1,u:'/ 5',s:'survey'},
+  {id:'perceived',l:'Perceived personal contribution',v:3.5,min:1,max:5,step:0.1,u:'/ 5',s:'survey'},
+  {id:'trust',l:'Stakeholder trust',v:3.0,min:1,max:5,step:0.1,u:'/ 5',s:'survey'}]}
+];
+var SRC = {cited:'Cited',assume:'Assumption',hypo:'Hypothetical',survey:'Survey / hypo'};
+var root = document.getElementById('inputs'), S = {};
+INPUTS.forEach(function(grp){
+  var fs = document.createElement('fieldset'); var lg = document.createElement('legend'); lg.textContent = grp.g; fs.appendChild(lg);
+  grp.items.forEach(function(it){
+    var f = document.createElement('div'); f.className = 'f';
+    var lab = document.createElement('label'); var t = document.createElement('span'); t.textContent = it.l; var sc = document.createElement('span'); sc.className = 'src ' + it.s; sc.textContent = SRC[it.s];
+    lab.appendChild(t); lab.appendChild(sc); f.appendChild(lab);
+    if (it.type === 'select') {
+      var sel = document.createElement('select'); it.opts.forEach(function(o){ var op = document.createElement('option'); op.textContent = o; sel.appendChild(op); });
+      sel.onchange = function(){ S[it.id] = sel.value; calc(); }; S[it.id] = it.opts[0]; f.appendChild(sel);
+    } else {
+      var c = document.createElement('div'); c.className = 'ctl';
+      var r = document.createElement('input'); r.type = 'range'; r.min = it.min; r.max = it.max; r.step = it.step; r.value = it.v;
+      var n = document.createElement('input'); n.type = 'number'; n.min = it.min; n.max = it.max; n.step = it.step; n.value = it.v;
+      var u = document.createElement('span'); u.className = 'unit'; u.textContent = it.u;
+      r.oninput = function(){ n.value = r.value; S[it.id] = Number(r.value); calc(); };
+      n.oninput = function(){ var v = Number(n.value); if (!isNaN(v)) { r.value = v; S[it.id] = v; calc(); } };
+      S[it.id] = it.v; c.appendChild(r); c.appendChild(n); c.appendChild(u); f.appendChild(c);
+    }
+    if (it.note) { var nt = document.createElement('div'); nt.className = 'note'; nt.textContent = it.note; f.appendChild(nt); }
+    fs.appendChild(f);
+  });
+  root.appendChild(fs);
+});
+
+function fmt(x, d){ if (!isFinite(x)) return '–'; var a = Math.abs(x);
+  if (d === undefined) d = a >= 100 ? 0 : a >= 10 ? 1 : 2;
+  return x.toLocaleString('en-US', {maximumFractionDigits:d, minimumFractionDigits:0}); }
+function kpi(el, rows){ el.innerHTML = ''; rows.forEach(function(r){
+  var d = document.createElement('div'); d.className = 'kpi' + (r.total ? ' total' : '');
+  var k = document.createElement('div'); k.className = 'k'; k.textContent = r.k; if (r.s){ var sm = document.createElement('small'); sm.textContent = r.s; k.appendChild(sm); }
+  var v = document.createElement('div'); v.className = 'v' + (r.neg ? ' neg' : ''); v.textContent = r.v;
+  d.appendChild(k); d.appendChild(v); el.appendChild(d); }); }
+
+function calc(){
+  var y = S.years, tiresYr = S.participants * S.tiresPer, tires = tiresYr * y;
+  var wasteT = tires * S.tireKg / 1000, rubberT = wasteT * S.recoverable / 100;
+  var floorM2 = rubberT * 1000 * (S.yield / 100) / S.floorKg;
+  var co2Min = S.co2 * (S.minEff / 100) * y, bricks = co2Min * 1000 / S.perBrick;
+  var emProc = wasteT * S.procKwh * S.grid / 1000, emTrans = wasteT * S.km * S.truck / 1000, emMin = co2Min * S.minKwh * S.grid / 1000;
+  var emTot = emProc + emTrans + emMin, net = co2Min - emTot;
+  kpi(document.getElementById('env'), [
+    {k:'Tires collected', s:fmt(tiresYr)+' per year × '+y+' yr', v:fmt(tires)},
+    {k:'Waste diverted', s:'tonnes of used tires', v:fmt(wasteT)+' t'},
+    {k:'Rubber recovered', v:fmt(rubberT)+' t'},
+    {k:'Potential flooring', s:'at stated yield and mass per m²', v:fmt(floorM2)+' m²'},
+    {k:'Gross CO₂ mineralized', s:'≈ '+fmt(bricks)+' bricks', v:fmt(co2Min)+' t'},
+    {k:'Process emissions', s:'processing '+fmt(emProc)+' · transport '+fmt(emTrans)+' · capture/mineralization '+fmt(emMin)+' t', v:fmt(emTot)+' t CO₂e'},
+    {k:'Partial net balance', s:'gross mineralized − process emissions; not a lifecycle result', v:(net>=0?'':'−')+fmt(Math.abs(net))+' t CO₂e', neg:net<0, total:true}
+  ]);
+  var rewards = tires * S.reward, perPerson = S.tiresPer * S.reward * y, value = rubberT * S.value, cost = wasteT * S.cost, bal = value - cost - rewards;
+  kpi(document.getElementById('eco'), [
+    {k:'Reward per participant', s:'over '+y+' years', v:'SAR '+fmt(perPerson)},
+    {k:'Total rewards distributed', v:'SAR '+fmt(rewards)},
+    {k:'Material recovery value', s:'rubber granules only', v:'SAR '+fmt(value)},
+    {k:'Collection and processing costs', v:'SAR '+fmt(cost)},
+    {k:'Illustrative balance', s:'value − costs − rewards; gap to be covered by other funding', v:(bal>=0?'SAR ':'−SAR ')+fmt(Math.abs(bal)), neg:bal<0, total:true},
+    {k:'Potential commercial value of products', s:'requires market pricing: not estimated', v:'—'}
+  ]);
+  var src = S.socSource.indexOf('Survey') === 0 ? 'Survey' + (S.surveyN ? ' (n = '+S.surveyN+')' : ' (n not entered)') : 'Hypothetical';
+  kpi(document.getElementById('soc'), [
+    {k:'Participants', s:'scenario input', v:fmt(S.participants)},
+    {k:'Participation rate', s:src, v:fmt(S.partRate)+'%'},
+    {k:'Willingness to recycle', s:src, v:fmt(S.willing)+'%'},
+    {k:'Preferred incentive', s:src, v:S.incentive},
+    {k:'Community satisfaction', s:src, v:S.satisfaction.toFixed(1)+' / 5'},
+    {k:'Perceived contribution', s:src, v:S.perceived.toFixed(1)+' / 5'},
+    {k:'Stakeholder trust', s:src, v:S.trust.toFixed(1)+' / 5'}
+  ]);
+  document.getElementById('socNote').textContent = src === 'Hypothetical' ? 'Hypothetical inputs. Social outcomes are never inferred from tonnage. Replace with real survey results.' : 'Survey-based inputs as entered. Not derived from tonnage.';
+
+  var w = S.tireKg / 1000;
+  var cols = [
+    {c:'without', t:'Without REBUILD', tires:0, note:'No organised tire return through REBUILD. Current Saudi recovery rate not measured here.'},
+    {c:'with', t:'With REBUILD · projected', tires:tiresYr},
+    {c:'target', t:'Target', tires:S.target},
+    {c:'actual', t:'Actual', tires:S.actual, none:S.actual===0}
+  ];
+  var cmp = document.getElementById('cmp'); cmp.innerHTML = '';
+  cols.forEach(function(o){
+    var d = document.createElement('div'); d.className = 'col ' + o.c;
+    var t = document.createElement('div'); t.className = 't'; t.textContent = o.t; d.appendChild(t);
+    if (o.none) { var e = document.createElement('div'); e.className = 'empty'; e.textContent = 'No implementation data yet. Shown only once real data exists.'; d.appendChild(e); }
+    else {
+      [[fmt(o.tires),'tires collected / yr'],[fmt(o.tires*w)+' t','waste diverted / yr'],[fmt(o.tires*w*S.recoverable/100)+' t','rubber recovered / yr'],['SAR '+fmt(o.tires*S.reward),'rewards / yr']].forEach(function(m){
+        var md = document.createElement('div'); md.className = 'm'; var b = document.createElement('b'); b.textContent = m[0]; var s = document.createElement('span'); s.textContent = m[1]; md.appendChild(b); md.appendChild(s); d.appendChild(md); });
+      if (o.note){ var nn = document.createElement('div'); nn.className='empty'; nn.textContent=o.note; d.appendChild(nn); }
+    }
+    cmp.appendChild(d);
+  });
+  var mx = Math.max(tiresYr, S.target, S.actual, 1), ch = document.getElementById('chart'); ch.innerHTML = '';
+  [['Without REBUILD',0,'#B8B2A6'],['Projected',tiresYr,'#8CC63F'],['Target',S.target,'#C4995B'],['Actual',S.actual,'#02CC99']].forEach(function(b){
+    var r = document.createElement('div'); r.className = 'br';
+    var l = document.createElement('div'); l.textContent = b[0];
+    var tr = document.createElement('div'); tr.className = 'tr'; var fl = document.createElement('div'); fl.className = 'fl'; fl.style.width = (100*b[1]/mx)+'%'; fl.style.background = b[2]; tr.appendChild(fl);
+    var v = document.createElement('div'); v.className = 'val'; v.textContent = (b[0]==='Actual' && !b[1]) ? 'no data yet' : fmt(b[1])+' tires';
+    r.appendChild(l); r.appendChild(tr); r.appendChild(v); ch.appendChild(r);
+  });
+}
+calc();
+
+var FW = [
+ ['Environmental','Waste diverted from disposal','tonnes / yr','Weighbridge and collection logs','Monthly'],
+ ['Environmental','Rubber recovered','tonnes / yr','Production records','Monthly'],
+ ['Environmental','CO₂ mineralized (gross)','t CO₂ / yr','Lab-verified uptake × production','Quarterly'],
+ ['Environmental','Net lifecycle emissions','t CO₂e / yr','ISO 14040/44 lifecycle assessment','Annual'],
+ ['Environmental','Secondary pollution risk','pass / fail','Leaching, toxicity and air-quality tests','Per batch / annual'],
+ ['Environmental','Material production efficiency','% yield','Production records','Monthly'],
+ ['Economic','Rewards distributed','SAR','Rewards platform','Monthly'],
+ ['Economic','Participation cost per tire','SAR / tire','Finance records','Quarterly'],
+ ['Economic','Material recovery revenue','SAR','Sales records','Quarterly'],
+ ['Economic','Operational costs','SAR','Finance records','Quarterly'],
+ ['Economic','Jobs supported (potential)','FTE','HR and partner reports','Annual'],
+ ['Economic','Financial viability','cost recovery %','Finance model vs actuals','Annual'],
+ ['Social','Community participation','participants, % of eligible','Platform data','Monthly'],
+ ['Social','Recycling awareness','% aware','Baseline and follow-up survey','Twice a year'],
+ ['Social','Motivation to participate','% by incentive type','Survey','Twice a year'],
+ ['Social','Perceived personal contribution','1–5 score','Survey','Twice a year'],
+ ['Social','Customer satisfaction','1–5 score','Post-return survey','Continuous'],
+ ['Social','Stakeholder confidence','1–5 score','Stakeholder interviews and survey','Annual'],
+ ['Social','Accessibility and convenience','avg. distance to drop-off; % satisfied','GIS and survey','Twice a year']];
+var t = document.getElementById('fw');
+var h = document.createElement('tr'); ['Dimension','Indicator','Unit','Baseline','Current','Target','Data source','Frequency'].forEach(function(x){ var th = document.createElement('th'); th.textContent = x; h.appendChild(th); }); t.appendChild(h);
+FW.forEach(function(r){ var tr = document.createElement('tr');
+  [r[0],r[1],r[2],'to measure','—','to set',r[3],r[4]].forEach(function(x,i){ var td = document.createElement('td'); td.textContent = x; if (i>=3 && i<=5) td.contentEditable = 'true'; tr.appendChild(td); });
+  t.appendChild(tr); });
+
+document.querySelectorAll('nav button').forEach(function(b){ b.onclick = function(){
+  document.querySelectorAll('nav button').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on');
+  document.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('on'); }); document.getElementById('tab-'+b.dataset.tab).classList.add('on'); }; });
+</script>
+</body>
+</html>

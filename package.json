@@ -1,0 +1,10 @@
+{
+  "name": "rebuild-live-dashboard",
+  "version": "1.0.0",
+  "description": "REBUILD live audience dashboard, audience join page and impact calculator (no dependencies)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED",
+  "private": true
+}

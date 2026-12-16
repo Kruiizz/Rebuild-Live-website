@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: rebuild-live
+    runtime: node
+    plan: free
+    buildCommand: "echo no build step"
+    startCommand: "node server.js"
+    envVars:
+      - key: ADMIN_KEY
+        generateValue: true
